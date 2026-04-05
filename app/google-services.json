@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "88433773213",
+    "project_id": "thigk-1ea28",
+    "storage_bucket": "thigk-1ea28.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:88433773213:android:9c1a53fb1174450473a274",
+        "android_client_info": {
+          "package_name": "com.example.myapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkbpOGSVoB-yUnuxj9LdQ0qaXg-2VZS5E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
