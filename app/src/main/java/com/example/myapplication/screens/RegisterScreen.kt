@@ -26,7 +26,7 @@ fun RegisterScreen(viewModel: AuthViewModel, nav: NavHostController) {
     var errorMessage by remember { mutableStateOf("") }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 1. HÌNH NỀN (Dùng chung hình với Login cho đồng bộ)
+
         Image(
             painter = painterResource(id = R.drawable.register),
             contentDescription = null,
@@ -34,7 +34,7 @@ fun RegisterScreen(viewModel: AuthViewModel, nav: NavHostController) {
             contentScale = ContentScale.FillBounds
         )
 
-        // 2. NỘI DUNG
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -53,7 +53,6 @@ fun RegisterScreen(viewModel: AuthViewModel, nav: NavHostController) {
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            // Ô nhập Họ và Tên
             TextField(
                 value = name,
                 onValueChange = { name = it },
@@ -68,7 +67,7 @@ fun RegisterScreen(viewModel: AuthViewModel, nav: NavHostController) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Ô nhập Email
+
             TextField(
                 value = email,
                 onValueChange = { email = it },
@@ -83,7 +82,7 @@ fun RegisterScreen(viewModel: AuthViewModel, nav: NavHostController) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Ô nhập Mật khẩu
+
             TextField(
                 value = password,
                 onValueChange = { password = it },
@@ -107,7 +106,7 @@ fun RegisterScreen(viewModel: AuthViewModel, nav: NavHostController) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Nút Đăng ký (Màu hồng giống Login)
+
             Button(
                 onClick = {
                     if (name.isBlank() || email.isBlank() || password.isBlank()) {
@@ -131,7 +130,7 @@ fun RegisterScreen(viewModel: AuthViewModel, nav: NavHostController) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Quay lại Login
+
             TextButton(onClick = { nav.popBackStack() }) {
                 Text(
                     text = "Đã có tài khoản? Đăng nhập",

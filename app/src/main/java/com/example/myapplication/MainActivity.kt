@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage // Thư viện để load ảnh từ link
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,33 +46,24 @@ data class Product(
     val id: String = "",
     val name: String = "",
     val category: String = "",
-    val price: Double = 0.0
+    val price: Double = 0.0,
+    val imageUrl: String = "" // Logic của bạn đã có trường này
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: AuthViewModel, navController: NavHostController) {
-    // Tông màu hồng chủ đạo
-    val pinkDark = Color(0xFFAD1457) // Hồng đậm (Tiêu đề, Chữ chính)
-    val pinkMedium = Color(0xFFE91E63) // Hồng tươi (Nút bấm)
-    val pinkLight = Color(0xFFFCE4EC) // Hồng nhạt (Nền Card)
 
-    val imageList = listOf(
-        R.drawable.banhmi,
-        R.drawable.banhcuonnong,
-        R.drawable.comnam,
-        R.drawable.sandwich,
-        R.drawable.banhloc,
-        R.drawable.suadaunanh,
-        R.drawable.cafemuoi,
-        R.drawable.matchalatte
-    )
+    val pinkDark = Color(0xFFAD1457)
+    val pinkMedium = Color(0xFFE91E63)
+    val pinkLight = Color(0xFFFCE4EC)
 
     val categoryOptions = listOf("Món ăn", "Đồ uống")
     val database = FirebaseDatabase.getInstance().getReference("products")
 
     var name by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
+    var imageUrl by remember { mutableStateOf("") } // Thêm state để nhập link ảnh
     var expanded by remember { mutableStateOf(false) }
     var price by remember { mutableStateOf(TextFieldValue("")) }
 
@@ -136,6 +128,17 @@ fun MainScreen(viewModel: AuthViewModel, navController: NavHostController) {
                 colors = TextFieldDefaults.colors(focusedLabelColor = pinkDark, focusedIndicatorColor = pinkDark)
             )
             if (nameError) Text("Không được để trống nha!", color = Color.Red)
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Ô NHẬP LINK ẢNH (Mới thêm vào)
+            TextField(
+                value = imageUrl,
+                onValueChange = { imageUrl = it },
+                label = { Text("Dán link ảnh từ Google") },
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(focusedLabelColor = pinkDark, focusedIndicatorColor = pinkDark)
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -217,10 +220,12 @@ fun MainScreen(viewModel: AuthViewModel, navController: NavHostController) {
 
                     if (selectedProduct == null) {
                         val id = database.push().key ?: return@Button
-                        val product = Product(id, name, category, priceValue!!)
+                        // Thêm imageUrl vào đây
+                        val product = Product(id, name, category, priceValue!!, imageUrl)
                         database.child(id).setValue(product)
                     } else {
-                        val updatedProduct = Product(selectedProduct!!.id, name, category, priceValue!!)
+                        // Cập nhật cả imageUrl
+                        val updatedProduct = Product(selectedProduct!!.id, name, category, priceValue!!, imageUrl)
                         database.child(selectedProduct!!.id).setValue(updatedProduct)
                         selectedProduct = null
                     }
@@ -228,6 +233,7 @@ fun MainScreen(viewModel: AuthViewModel, navController: NavHostController) {
                     name = ""
                     category = ""
                     price = TextFieldValue("")
+                    imageUrl = "" // Reset link ảnh
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -244,6 +250,7 @@ fun MainScreen(viewModel: AuthViewModel, navController: NavHostController) {
                         name = ""
                         category = ""
                         price = TextFieldValue("")
+                        imageUrl = ""
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = pinkDark)
@@ -261,7 +268,7 @@ fun MainScreen(viewModel: AuthViewModel, navController: NavHostController) {
                             .fillMaxWidth()
                             .padding(vertical = 6.dp),
                         elevation = CardDefaults.cardElevation(6.dp),
-                        colors = CardDefaults.cardColors(containerColor = pinkLight) // Nền Card hồng nhạt
+                        colors = CardDefaults.cardColors(containerColor = pinkLight)
                     ) {
                         Row(
                             modifier = Modifier
@@ -269,11 +276,14 @@ fun MainScreen(viewModel: AuthViewModel, navController: NavHostController) {
                                 .fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val imageRes = imageList[index % imageList.size]
-                            Image(
-                                painter = painterResource(id = imageRes),
+                            // DÙNG ASYNCIMAGE ĐỂ LOAD LINK GOOGLE
+                            AsyncImage(
+                                model = product.imageUrl,
                                 contentDescription = "Product Image",
-                                modifier = Modifier.size(70.dp) // Tăng nhẹ size ảnh
+                                modifier = Modifier.size(70.dp),
+                                // Nếu link trống hoặc lỗi thì hiện ảnh mặc định từ drawable của bạn
+                                error = painterResource(id = R.drawable.banhmi),
+                                placeholder = painterResource(id = R.drawable.banhmi)
                             )
 
                             Spacer(modifier = Modifier.width(12.dp))
@@ -289,6 +299,7 @@ fun MainScreen(viewModel: AuthViewModel, navController: NavHostController) {
                                     selectedProduct = product
                                     name = product.name
                                     category = product.category
+                                    imageUrl = product.imageUrl // Lấy link ảnh cũ để sửa
                                     price = TextFieldValue(
                                         formatter.format(product.price.toLong()),
                                         TextRange(formatter.format(product.price.toLong()).length)

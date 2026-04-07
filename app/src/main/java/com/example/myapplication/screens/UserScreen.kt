@@ -18,30 +18,23 @@ import com.example.myapplication.R
 import com.example.myapplication.viewmodel.AuthViewModel
 import java.text.NumberFormat
 import java.util.Locale
+import coil.compose.AsyncImage // Thư viện load ảnh từ URL
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserScreen(viewModel: AuthViewModel, navController: NavHostController) {
 
     // Định nghĩa bảng màu xanh lá
-    val greenDark = Color(0xFF2E7D32)  // Xanh lá đậm (Tiêu đề)
-    val greenMedium = Color(0xFF4CAF50) // Xanh lá vừa (Giá tiền)
-    val greenLight = Color(0xFFF1F8E9)  // Xanh lá cực nhạt (Nền Card)
+    val greenDark = Color(0xFF2E7D32)
+    val greenMedium = Color(0xFF4CAF50)
+    val greenLight = Color(0xFFF1F8E9)
 
     val database = FirebaseDatabase.getInstance().getReference("products")
     var productList by remember { mutableStateOf(listOf<Product>()) }
     val formatter = NumberFormat.getNumberInstance(Locale.US)
-
-    val imageList = listOf(
-        R.drawable.banhmi,
-        R.drawable.banhcuonnong,
-        R.drawable.comnam,
-        R.drawable.sandwich,
-        R.drawable.banhloc,
-        R.drawable.suadaunanh,
-        R.drawable.cafemuoi,
-        R.drawable.matchalatte
-    )
 
     LaunchedEffect(Unit) {
         database.addValueEventListener(object : ValueEventListener {
@@ -74,7 +67,6 @@ fun UserScreen(viewModel: AuthViewModel, navController: NavHostController) {
                             popUpTo(0)
                         }
                     }) {
-                        // Nút đăng xuất màu trắng cho nổi trên nền xanh
                         Text("Đăng xuất", color = Color.White)
                     }
                 },
@@ -99,17 +91,23 @@ fun UserScreen(viewModel: AuthViewModel, navController: NavHostController) {
                             .fillMaxWidth()
                             .padding(vertical = 6.dp),
                         elevation = CardDefaults.cardElevation(4.dp),
-                        colors = CardDefaults.cardColors(containerColor = greenLight) // Nền card xanh nhạt
+                        colors = CardDefaults.cardColors(containerColor = greenLight)
                     ) {
                         Row(
                             modifier = Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val imageRes = imageList[index % imageList.size]
-                            Image(
-                                painter = painterResource(id = imageRes),
+                            // --- THAY ĐỔI Ở ĐÂY: DÙNG ASYNCIMAGE ---
+                            AsyncImage(
+                                model = product.imageUrl, // Lấy link từ Firebase
                                 contentDescription = null,
-                                modifier = Modifier.size(70.dp)
+                                modifier = Modifier
+                                    .size(70.dp)
+                                    .clip(RoundedCornerShape(8.dp)), // Bo góc ảnh cho đẹp
+                                contentScale = ContentScale.Crop,
+                                // Nếu chưa có link hoặc link lỗi thì hiện ảnh banhmi làm mẫu
+                                placeholder = painterResource(id = R.drawable.banhmi),
+                                error = painterResource(id = R.drawable.banhmi)
                             )
 
                             Spacer(modifier = Modifier.width(16.dp))
@@ -123,7 +121,7 @@ fun UserScreen(viewModel: AuthViewModel, navController: NavHostController) {
                                 )
                                 Text(
                                     "Giá: ${formatter.format(product.price.toLong())} đ",
-                                    color = greenDark, // Giá tiền màu xanh đậm cho dễ nhìn
+                                    color = greenDark,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(

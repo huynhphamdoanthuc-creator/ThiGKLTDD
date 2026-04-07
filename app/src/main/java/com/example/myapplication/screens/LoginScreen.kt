@@ -26,46 +26,38 @@ fun LoginScreen(viewModel: AuthViewModel, nav: NavHostController) {
     var password by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
 
-    // Dùng Box để xếp chồng hình nền xuống dưới cùng
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // 1. HÌNH NỀN (Nằm dưới cùng)
         Image(
-            // Thay 'bg_login' bằng tên hình bạn vừa copy vào drawable
             painter = painterResource(id = R.drawable.login),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
-            // ContentScale.FillBounds giúp hình lấp đầy toàn bộ màn hình
             contentScale = ContentScale.FillBounds
         )
 
-        // 2. NỘI DUNG (Nằm trên hình nền)
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp), // Tăng padding cho thoáng
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Tiêu đề chữ trắng cho nổi trên nền hình
             Text(
                 text = "ĐĂNG NHẬP",
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White // Chữ trắng
+                    color = Color.White
                 )
             )
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            // Ô nhập Email
             TextField(
                 value = email,
                 onValueChange = { email = it },
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
-                // Làm ô nhập hơi trong suốt nhìn cho sang
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Color.White.copy(alpha = 0.8f),
                     unfocusedContainerColor = Color.White.copy(alpha = 0.6f)
@@ -75,7 +67,7 @@ fun LoginScreen(viewModel: AuthViewModel, nav: NavHostController) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Ô nhập Mật khẩu
+
             TextField(
                 value = password,
                 onValueChange = { password = it },
@@ -100,7 +92,6 @@ fun LoginScreen(viewModel: AuthViewModel, nav: NavHostController) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Nút Đăng nhập
             Button(
                 onClick = {
                     if (email.isBlank() || password.isBlank()) {
@@ -109,7 +100,6 @@ fun LoginScreen(viewModel: AuthViewModel, nav: NavHostController) {
                     }
                     viewModel.login(email, password) { success, role ->
                         if (success) {
-                            // MẸO: Ép admin@gmail.com vào màn hình Admin
                             if (role == "admin" || email.trim().lowercase() == "admin@gmail.com") {
                                 nav.navigate("admin_home") { popUpTo("login") { inclusive = true } }
                             } else {
@@ -121,19 +111,18 @@ fun LoginScreen(viewModel: AuthViewModel, nav: NavHostController) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(25.dp), // Bo tròn nút
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE91E63)) // Màu hồng đậm nổi bật
+                shape = RoundedCornerShape(25.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE91E63))
             ) {
                 Text("Đăng nhập ngay", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Nút chuyển sang Đăng ký
             TextButton(onClick = { nav.navigate("register") }) {
                 Text(
                     text = "Chưa có tài khoản? Đăng ký",
-                    color = Color.White, // Chữ trắng cho nổi
+                    color = Color.White, //
                     style = TextStyle(fontSize = 16.sp)
                 )
             }
